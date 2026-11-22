@@ -7,10 +7,33 @@ local function clamp(value, low, high)
 end
 
 local mathLib = engine.math
+local mouseCaptured = false
 
 function updateFirstPerson(run)
     local dt = run.dt
-    local controllerData = engine.getSingleton("controllerDataComponent")
+
+    local move = engine.input.action("move")
+    local look = engine.input.action("look")
+    local lookMouse = engine.input.action("lookMouse")
+    local ascend = engine.input.action("ascend")
+    local descend = engine.input.action("descend")
+    local toggleMouse = engine.input.action("toggleMouse")
+
+    if toggleMouse.pressed then
+        mouseCaptured = not mouseCaptured
+        engine.input.setCursor(mouseCaptured and "disabled" or "normal")
+    end
+
+    local moveX, moveY = move.x, move.y
+    local lookX, lookY = look.x, look.y
+
+    local mouseLookX, mouseLookY = 0, 0
+    if mouseCaptured then
+        mouseLookX, mouseLookY = lookMouse.x, lookMouse.y
+    end
+
+    local ascendValue = ascend.down and 1 or 0
+    local descendValue = descend.down and 1 or 0
 
     local transforms = engine.view(run, 0, "transformComponent")
     local rotations = engine.view(run, 0, "firstPersonComponent")
@@ -19,40 +42,25 @@ function updateFirstPerson(run)
         local transform = transforms[row]
         local rotation = rotations[row]
 
-        local leftAnalog = { x = (controllerData.lx - 128) / 128.0, y = (controllerData.ly - 128) / 128.0 }
-        local rightAnalog = { x = (controllerData.rx - 128) / 128.0, y = (controllerData.ry - 128) / 128.0 }
-
-        if mathLib.vectorLenSquared2D(engine.vec2(leftAnalog.x, leftAnalog.y)) < 0.1 then
-            leftAnalog = { x = 0, y = 0 }
-        else
-            local scaled = mathLib.vectorScale2D(dt, engine.vec2(leftAnalog.x, leftAnalog.y))
-            leftAnalog = { x = scaled.x, y = scaled.y }
-        end
-        if mathLib.vectorLenSquared2D(engine.vec2(rightAnalog.x, rightAnalog.y)) < 0.1 then
-            rightAnalog = { x = 0, y = 0 }
-        else
-            local scaled = mathLib.vectorScale2D(dt, engine.vec2(rightAnalog.x, rightAnalog.y))
-            rightAnalog = { x = scaled.x, y = scaled.y }
-        end
-
-        rotation.rotation.x = rotation.rotation.x + rightAnalog.x * rotation.rotationSpeed
-        rotation.rotation.y = rotation.rotation.y + rightAnalog.y * rotation.rotationSpeed
+        -- Mouse is a frame delta, so it is not scaled by dt.
+        rotation.rotation.x = rotation.rotation.x + lookX * dt * rotation.rotationSpeed + mouseLookX
+        rotation.rotation.y = rotation.rotation.y + lookY * dt * rotation.rotationSpeed + mouseLookY
         rotation.rotation.y = clamp(rotation.rotation.y, -0.95 * M_PI_2, 0.95 * M_PI_2)
 
         local xQuat = mathLib.quatFromAxisAngle(engine.vec3(0, -1, 0), rotation.rotation.x)
         local yQuat = mathLib.quatFromAxisAngle(engine.vec3(-1, 0, 0), rotation.rotation.y)
         transform.rotation = mathLib.quatMult(xQuat, yQuat)
 
-        local dir = mathLib.vectorRotate(engine.vec3(0, 0, 1), transform.rotation)
-        transform.position = mathLib.vectorAdd(transform.position, mathLib.vectorScale(leftAnalog.y * rotation.moveSpeed, dir))
-
+        local forward = mathLib.vectorRotate(engine.vec3(0, 0, -1), transform.rotation)
         local right = mathLib.vectorRotate(engine.vec3(1, 0, 0), transform.rotation)
-        transform.position = mathLib.vectorAdd(transform.position, mathLib.vectorScale(leftAnalog.x * rotation.moveSpeed, right))
-
         local up = engine.vec3(0, 1, 0)
-        local rb = controllerData.rb and 1 or 0
-        local lb = controllerData.lb and 1 or 0
-        transform.position = mathLib.vectorAdd(transform.position, mathLib.vectorScale(rb * dt * rotation.moveSpeed, up))
-        transform.position = mathLib.vectorSubtract(transform.position, mathLib.vectorScale(lb * dt * rotation.moveSpeed, up))
+
+        local movement = mathLib.vectorAdd(
+            mathLib.vectorScale(moveY * dt * rotation.moveSpeed, forward),
+            mathLib.vectorScale(moveX * dt * rotation.moveSpeed, right))
+        movement = mathLib.vectorAdd(movement,
+            mathLib.vectorScale((ascendValue - descendValue) * dt * rotation.moveSpeed, up))
+
+        transform.position = mathLib.vectorAdd(transform.position, movement)
     end
 end

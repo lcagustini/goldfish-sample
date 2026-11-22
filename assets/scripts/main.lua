@@ -1,5 +1,62 @@
 local scene = engine.newScene()
 
+scene.input = {
+    actions = {
+        move = {
+            type = "axis2d",
+            deadzone = 0.2,
+            bindings = {
+                { device = "key", control = "w", target = "y" },
+                { device = "key", control = "s", target = "y", scale = -1 },
+                { device = "key", control = "d", target = "x" },
+                { device = "key", control = "a", target = "x", scale = -1 },
+                { device = "pad", control = "leftX", target = "x" },
+                { device = "pad", control = "leftY", target = "y" },
+            },
+        },
+        look = {
+            type = "axis2d",
+            deadzone = 0.2,
+            bindings = {
+                { device = "pad", control = "rightX", target = "x" },
+                { device = "pad", control = "rightY", target = "y", scale = -1 },
+                { device = "key", control = "right", target = "x" },
+                { device = "key", control = "left", target = "x", scale = -1 },
+                { device = "key", control = "up", target = "y", scale = -1 },
+                { device = "key", control = "down", target = "y" },
+            },
+        },
+        lookMouse = {
+            type = "axis2d",
+            deadzone = 0,
+            bindings = {
+                { device = "mouse", control = "deltaX", target = "x", scale = 0.003 },
+                { device = "mouse", control = "deltaY", target = "y", scale = 0.003 },
+            },
+        },
+        ascend = {
+            type = "button",
+            bindings = {
+                { device = "key", control = "e" },
+                { device = "pad", control = "rb" },
+            },
+        },
+        descend = {
+            type = "button",
+            bindings = {
+                { device = "key", control = "q" },
+                { device = "pad", control = "lb" },
+            },
+        },
+        toggleMouse = {
+            type = "button",
+            bindings = {
+                { device = "key", control = "f1" },
+            },
+        },
+    },
+}
+
 scene.filters.firstPersonFilter = { "transformComponent", "firstPersonComponent" }
 scene.systems[#scene.systems + 1] = { phase = "update", fn = "updateFirstPerson", filters = { "firstPersonFilter" } }
 

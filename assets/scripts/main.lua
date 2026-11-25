@@ -60,6 +60,18 @@ scene.input = {
 scene.filters.firstPersonFilter = { "transformComponent", "firstPersonComponent" }
 scene.systems[#scene.systems + 1] = { phase = "update", fn = "updateFirstPerson", filters = { "firstPersonFilter" } }
 
+scene.filters.spinFilter = { "transformComponent", "spinComponent" }
+scene.systems[#scene.systems + 1] = { phase = "update", fn = "updateSpin", filters = { "spinFilter" } }
+
+-- Defaults for every light. A light field overrides its default here.
+scene.shadows = {
+    shadowResolution = 1024,
+    shadowBias = 0.0005,
+    shadowNormalBias = 0.03,
+    shadowSlopeBias = 0.002,
+    shadowSoftness = 1.0,
+}
+
 scene.entities = {
     { name = "Camera", components = {
         transformComponent = true,
@@ -70,7 +82,7 @@ scene.entities = {
     { name = "chest1", model = "assets/chest.obj",
       diffuse = "assets/chest.qoi", normal = "assets/chest_normal.qoi",
       specular = "assets/chest_specular.qoi", reflectance = "assets/chest_reflectance.qoi",
-      components = { transformComponent = { position = { 0, -1, -1 } } } },
+      components = { transformComponent = { position = { 0, -1, -1 } }, spinComponent = { speed = 0.6 } } },
     { name = "chest2", model = "assets/chest.obj",
       diffuse = "assets/chest.qoi", normal = "assets/chest_normal.qoi",
       specular = "assets/chest_specular.qoi", reflectance = "assets/chest_reflectance.qoi",
@@ -79,13 +91,26 @@ scene.entities = {
       diffuse = "assets/chest.qoi", normal = "assets/chest_normal.qoi",
       specular = "assets/chest_specular.qoi", reflectance = "assets/chest_reflectance.qoi",
       components = { transformComponent = { position = { 0, -1, -1 }, scale = { 0.5, 0.5, 0.5 }, parent = "chest2" } } },
-    { name = "plane", model = "assets/plane.fbx",
+    { name = "plane", model = "assets/plane.fbx", castShadows = false,
       components = { transformComponent = { position = { 0, -3.2, 0 }, rotationEuler = { math.pi, 0, 0 }, scale = { 0.1, 0.1, 0.1 } } } },
-    { name = "grass", model = "assets/grass.fbx", diffuse = "assets/grass.qoi", transparent = true,
+    { name = "grass", model = "assets/grass.fbx", diffuse = "assets/grass.qoi", transparent = true, castShadows = false,
       components = { transformComponent = { position = { 0, 0, 2 } } } },
     { name = "Light", components = {
-        transformComponent = true,
-        dirLightComponent = { ambientColor = { 1, 1, 1 }, diffuseColor = { 1, 1, 1 }, specularColor = { 1, 1, 1 } },
+        transformComponent = { rotationEuler = { math.pi * 0.75, 0, 0 } },
+        dirLightComponent = {
+            ambientColor = { 1, 1, 1 }, diffuseColor = { 1, 1, 1 }, specularColor = { 1, 1, 1 },
+            castShadows = true,
+            shadowResolution = 2048,
+            shadowDistance = 40.0,
+            shadowCascades = 4,
+            shadowSplitLambda = 0.6,
+            shadowCascadeBlend = 0.1,
+            shadowBias = 0.0005,
+            shadowNormalBias = 0.03,
+            shadowSlopeBias = 0.002,
+            shadowSoftness = 1.0,
+            shadowCasterPadding = 10.0,
+        },
     } },
 }
 

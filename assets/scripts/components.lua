@@ -5,5 +5,8 @@ return {
             { "rotationSpeed", "float" },
             { "moveSpeed",     "float" },
         },
+        spinComponent = {
+            { "speed", "float" },
+        },
     },
 }

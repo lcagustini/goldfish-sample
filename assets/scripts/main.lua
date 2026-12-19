@@ -63,6 +63,9 @@ scene.systems[#scene.systems + 1] = { phase = "update", fn = "updateFirstPerson"
 scene.filters.spinFilter = { "transformComponent", "spinComponent" }
 scene.systems[#scene.systems + 1] = { phase = "update", fn = "updateSpin", filters = { "spinFilter" } }
 
+scene.filters.physicsCheckFilter = { "physicsComponent" }
+scene.systems[#scene.systems + 1] = { phase = "update", fn = "verifyPhysics", filters = { "physicsCheckFilter" } }
+
 -- Defaults for every light. A light field overrides its default here.
 scene.shadows = {
     shadowResolution = 1024,
@@ -82,17 +85,52 @@ scene.entities = {
     { name = "chest1", model = "assets/chest.obj",
       diffuse = "assets/chest.qoi", normal = "assets/chest_normal.qoi",
       specular = "assets/chest_specular.qoi", reflectance = "assets/chest_reflectance.qoi",
-      components = { transformComponent = { position = { 0, -1, -1 } }, spinComponent = { speed = 0.6 } } },
+      components = {
+          transformComponent = { position = { 0, -1, -1 } },
+          rigidBodyComponent = { type = engine.physics.bodyType.dynamic },
+          colliderComponent = {
+              shape = engine.physics.shape.box,
+              halfExtents = { 0.829, 0.5765, 0.554 },
+              offset = { 0, 0.5765, 0 },
+              friction = 0.6,
+          },
+      } },
     { name = "chest2", model = "assets/chest.obj",
       diffuse = "assets/chest.qoi", normal = "assets/chest_normal.qoi",
       specular = "assets/chest_specular.qoi", reflectance = "assets/chest_reflectance.qoi",
-      components = { transformComponent = { position = { 0, -1, -1 }, scale = { 0.5, 0.5, 0.5 }, parent = "chest1" } } },
+      components = {
+          transformComponent = { position = { 0, -2, -2 }, scale = { 0.5, 0.5, 0.5 } },
+          rigidBodyComponent = { type = engine.physics.bodyType.dynamic },
+          colliderComponent = {
+              shape = engine.physics.shape.box,
+              halfExtents = { 0.4145, 0.28825, 0.277 },
+              offset = { 0, 0.28825, 0 },
+              friction = 0.6,
+          },
+      } },
     { name = "chest3", model = "assets/chest.obj",
       diffuse = "assets/chest.qoi", normal = "assets/chest_normal.qoi",
       specular = "assets/chest_specular.qoi", reflectance = "assets/chest_reflectance.qoi",
-      components = { transformComponent = { position = { 0, -1, -1 }, scale = { 0.5, 0.5, 0.5 }, parent = "chest2" } } },
+      components = {
+          transformComponent = { position = { 0, -3, -3 }, scale = { 0.25, 0.25, 0.25 } },
+          rigidBodyComponent = { type = engine.physics.bodyType.dynamic },
+          colliderComponent = {
+              shape = engine.physics.shape.box,
+              halfExtents = { 0.20725, 0.144125, 0.1385 },
+              offset = { 0, 0.144125, 0 },
+              friction = 0.6,
+          },
+      } },
     { name = "plane", model = "assets/plane.fbx", castShadows = false,
-      components = { transformComponent = { position = { 0, -3.2, 0 }, rotationEuler = { math.pi, 0, 0 }, scale = { 0.1, 0.1, 0.1 } } } },
+      components = {
+          transformComponent = { position = { 0, -3.2, 0 }, rotationEuler = { math.pi, 0, 0 }, scale = { 0.1, 0.1, 0.1 } },
+          rigidBodyComponent = { type = engine.physics.bodyType.static },
+          colliderComponent = {
+              shape = engine.physics.shape.box,
+              halfExtents = { 10, 0.05, 10 },
+              friction = 0.6,
+          },
+      } },
     { name = "grass", model = "assets/grass.fbx", diffuse = "assets/grass.qoi", transparent = true, castShadows = false,
       components = { transformComponent = { position = { 0, 0, 2 } } } },
     { name = "Light", components = {
@@ -100,7 +138,7 @@ scene.entities = {
         dirLightComponent = {
             ambientColor = { 1, 1, 1 }, diffuseColor = { 1, 1, 1 }, specularColor = { 1, 1, 1 },
             castShadows = true,
-            shadowResolution = 2048,
+            shadowResolution = 4096,
             shadowDistance = 40.0,
             shadowCascades = 4,
             shadowSplitLambda = 0.6,

@@ -77,7 +77,7 @@ scene.shadows = {
 
 scene.entities = {
     { name = "Camera", components = {
-        transformComponent = true,
+        transformComponent = { position = { 0, 0, 10 } },
         cameraComponent = { fov = 60.0, near = 0.1, far = 100.0 },
         firstPersonComponent = { rotation = { 0, 0 }, rotationSpeed = 1.3, moveSpeed = 2.0 },
         rendererDataComponent = true,
@@ -86,7 +86,7 @@ scene.entities = {
       diffuse = "assets/chest.qoi", normal = "assets/chest_normal.qoi",
       specular = "assets/chest_specular.qoi", reflectance = "assets/chest_reflectance.qoi",
       components = {
-          transformComponent = { position = { 0, -1, -1 } },
+          transformComponent = { position = { 0, -1, 0 } },
           rigidBodyComponent = { type = engine.physics.bodyType.dynamic },
           colliderComponent = {
               shape = engine.physics.shape.box,
@@ -99,7 +99,7 @@ scene.entities = {
       diffuse = "assets/chest.qoi", normal = "assets/chest_normal.qoi",
       specular = "assets/chest_specular.qoi", reflectance = "assets/chest_reflectance.qoi",
       components = {
-          transformComponent = { position = { 0, -2, -2 }, scale = { 0.5, 0.5, 0.5 } },
+          transformComponent = { position = { 0, -2, 0 }, scale = { 0.5, 0.5, 0.5 } },
           rigidBodyComponent = { type = engine.physics.bodyType.dynamic },
           colliderComponent = {
               shape = engine.physics.shape.box,
@@ -112,7 +112,7 @@ scene.entities = {
       diffuse = "assets/chest.qoi", normal = "assets/chest_normal.qoi",
       specular = "assets/chest_specular.qoi", reflectance = "assets/chest_reflectance.qoi",
       components = {
-          transformComponent = { position = { 0, -3, -3 }, scale = { 0.25, 0.25, 0.25 } },
+          transformComponent = { position = { 0, -3, 0 }, scale = { 0.25, 0.25, 0.25 } },
           rigidBodyComponent = { type = engine.physics.bodyType.dynamic },
           colliderComponent = {
               shape = engine.physics.shape.box,
